@@ -51,10 +51,43 @@ automatically (blog-kit's own devDependencies must be installed).
   `blog-kit/next`. Delete the header from a file to take it over; blog-kit then
   leaves it (and any same-named `.ts/.tsx` file) alone. Your own extra routes
   in `app/` are never touched.
-- **Fonts** are passed to `next/font/google` in the generated `app/layout.js`,
-  because `next/font` must be called with literal options in app code.
+- **Fonts** come only from the `fonts` config (blog-kit has no default font;
+  `sync` scaffolds Alice / Open Sans into a new next.config). They are passed
+  to `next/font/google` in the generated `app/layout.js`, because `next/font`
+  must be called with literal options in app code. Unset: headings fall back
+  to `serif`, body text to the system font.
 - **CSS** (`dist/styles.css`) is precompiled with Tailwind v4 at build time, so
   blogs need no Tailwind/PostCSS setup.
+
+## Inside an existing site
+
+Set `basePath` to mount the blog under a path of a site that has its own
+root layout, pages, `headers()`, `redirects()` etc.:
+
+```ts
+// next.config.ts
+export default withBlogKit(
+  {
+    basePath: "blog",
+    baseUrl: "https://example.com",
+    siteName: "Blog",
+    description: "…",
+    locale: "en_US",
+  },
+  nextConfig, // returned as is: no static export, no unoptimized images
+);
+```
+
+- Articles: `public/blog/<slug>/index.md` → `/blog/<slug>`; the list is at `/blog`.
+- Routes are generated in `app/blog/` (nested layout, home page, article
+  page, sitemap at `/blog/sitemap.xml`); the rest of `app/` is not touched.
+- OG images go to `public/blog/og.png` and `public/blog/<slug>/og.png`.
+  No favicons, apple-touch-icon or manifest: those belong to the host site.
+- `logo` and `og.pattern` are relative to `public/blog/`.
+- Without `fonts`, the blog inherits the host site's fonts.
+- blog-kit's CSS styles `body`, `a`, headings etc. globally. Next.js only
+  loads it on blog pages, but it stays applied after a client-side
+  navigation back to the host site.
 
 ## Content
 
@@ -76,6 +109,8 @@ See `BlogConfig` in `src/config.ts`. Required: `baseUrl`, `siteName`,
 - `og.font`: TTF/OTF (path from the project root) for OG image text. Default:
   Next's bundled Noto Sans, which is Latin-only, so set this for Cyrillic.
 - `og.pattern`: SVG in `public/` tiled behind OG images.
+- `listBullet`: CSS `mask` image for list bullets. Defaults to the logo;
+  without either, lists use plain disc bullets.
 
 The `blog-kit` CLI reads the config by importing `next.config.*` (TypeScript
 works through Node's type stripping, Node >= 22.18). UI strings default to Russian for `ru_*`

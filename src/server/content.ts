@@ -4,9 +4,14 @@ import { parseMarkdown, type AST } from "../core/parser.ts";
 import { getProperty } from "../core/yaml.ts";
 import type { ResolvedConfig } from "../config.ts";
 
-type ContentConfig = Pick<ResolvedConfig, "contentDir" | "articleFilename">;
+type ContentConfig = Pick<
+  ResolvedConfig,
+  "contentDir" | "articleFilename" | "pathPrefix"
+>;
 
-export function contentRoot(config: Pick<ResolvedConfig, "contentDir">): string {
+export function contentRoot(
+  config: Pick<ResolvedConfig, "contentDir">,
+): string {
   return resolve(process.cwd(), config.contentDir);
 }
 
@@ -27,7 +32,7 @@ export function getMdSlugs(config: ContentConfig): string[] {
 export function getAST(config: ContentConfig, slug: string): AST | null {
   const path = join(contentRoot(config), slug, config.articleFilename);
   if (!existsSync(path)) return null;
-  return parseMarkdown(readFileSync(path, "utf-8"));
+  return parseMarkdown(readFileSync(path, "utf-8"), config.pathPrefix);
 }
 
 export type ArticleSummary = {

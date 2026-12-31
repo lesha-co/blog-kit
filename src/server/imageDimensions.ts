@@ -23,7 +23,7 @@ const IMAGE_EXTENSIONS = new Set([
  * Called from Server Components at build time.
  */
 export function getImageDimensions(
-  config: Pick<ResolvedConfig, "contentDir">,
+  config: Pick<ResolvedConfig, "contentDir" | "pathPrefix">,
 ) {
   const publicDir = contentRoot(config);
   const result: Record<string, { width: number; height: number }> = {};
@@ -38,7 +38,9 @@ export function getImageDimensions(
           const buffer = readFileSync(fullPath);
           const { width, height } = imageSize(buffer);
           const urlPath =
-            "/" + relative(publicDir, fullPath).replace(/\\/g, "/");
+            config.pathPrefix +
+            "/" +
+            relative(publicDir, fullPath).replace(/\\/g, "/");
           result[urlPath] = { width, height };
         } catch {
           // skip images whose headers can't be parsed

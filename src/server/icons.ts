@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { ResolvedConfig } from "../config.ts";
 import { contentRoot } from "./content.ts";
 
-type IconConfig = Pick<ResolvedConfig, "contentDir" | "logo">;
+type IconConfig = Pick<ResolvedConfig, "contentDir" | "logo" | "basePath">;
 
 /** The logo SVG source, or null when the blog has no `logo` configured. */
 export function readLogoSvg(config: IconConfig): string | null {
@@ -25,12 +25,15 @@ export function getIconHash(config: IconConfig): string | null {
   return createHash("sha256").update(svg).digest("hex").slice(0, 12);
 }
 
+// Favicons belong to the host site when the blog is mounted under a basePath.
 export function getAppleTouchIconPath(config: IconConfig): string | null {
+  if (config.basePath) return null;
   const hash = getIconHash(config);
   return hash && `/apple-touch-icon.png?v=${hash}`;
 }
 
 export function getFaviconPath(config: IconConfig): string | null {
+  if (config.basePath) return null;
   const hash = getIconHash(config);
   return hash && `/favicon/${hash}.png`;
 }

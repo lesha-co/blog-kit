@@ -252,6 +252,14 @@ body {
 #root {
     background-color: var(--main-content-background);
     min-height: 100dvh;
+    /* Repeated from body: with a basePath the font variables are defined on
+       #root rather than <html>, so body can't resolve them. */
+    font-family:
+        var(--font-body),
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    color: var(--color-text);
 }
 
 .md-document {
@@ -638,17 +646,28 @@ th {
 /* ── Lists, TOC ───────────────────────────────────────────────────────────────── */
 
 ul {
-    list-style: none;
+    list-style: disc;
+}
+
+ul > li::marker {
+    color: var(--accent-to-text-50);
 }
 
 ul > li {
     position: relative;
 }
 
-ul > li::before {
+/* Custom bullets only when `listBullet` (default: the logo) is configured:
+   the layout then sets --list-bullet and the data-list-bullet attribute.
+   Without one, an unset mask would paint a solid square. */
+[data-list-bullet] ul {
+    list-style: none;
+}
+
+[data-list-bullet] ul > li::before {
     content: "";
     position: absolute;
-    top: 0.55em;
+    top: 0.3em;
     left: -1.3em;
     width: 1em;
     height: 1em;

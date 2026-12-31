@@ -31,17 +31,34 @@ export type BlogConfig = {
   /** e.g. "ru_RU", "en_US". Drives `<html lang>`, OG locale and default UI strings. */
   locale: string;
 
+  /**
+   * Mounts the blog at `/<basePath>` inside an existing Next.js site instead
+   * of owning the whole site, e.g. "blog". Then:
+   *   - articles live in `public/<basePath>/<slug>/<articleFilename>` and are
+   *     served at `/<basePath>/<slug>`,
+   *   - routes are generated in `app/<basePath>/` (a nested layout instead of
+   *     the root layout; no manifest, favicons or apple-touch-icon),
+   *   - `withBlogKit` leaves `output` and `images` to the host site,
+   *   - `logo` and `og.pattern` are relative to `public/<basePath>/`.
+   */
+  basePath?: string;
+
   /** Every article lives at `public/<slug>/<articleFilename>`. Default: "index.md". */
   articleFilename?: string;
 
   /**
-   * Path to the site logo SVG, relative to `public/`. Used in headers,
-   * favicons and OG images; without it those are simply left out.
+   * Path to the site logo SVG, relative to `public/` (or `public/<basePath>/`).
+   * Used in headers, favicons and OG images; without it those are simply left out.
    */
   logo?: string;
   /** CSS `mask` image for `<ul>` bullets. Default: the logo (plain bullets without one). */
   listBullet?: string;
 
+  /**
+   * Google Fonts for headings and body text, loaded through `next/font/google`.
+   * Unset ones aren't loaded: headings fall back to `serif`, body text to the
+   * system font (or, with a `basePath`, to the host site's fonts).
+   */
   fonts?: { headings?: FontConfig; body?: FontConfig };
 
   og?: {
@@ -68,13 +85,25 @@ export type BlogConfig = {
 export type ResolvedConfig = Required<
   Omit<
     BlogConfig,
-    "strings" | "fonts" | "og" | "metadata" | "manifest" | "logo" | "listBullet"
+    | "strings"
+    | "fonts"
+    | "og"
+    | "metadata"
+    | "manifest"
+    | "logo"
+    | "listBullet"
+    | "basePath"
   >
 > & {
+  /** Normalized `basePath` without slashes, "" when the blog owns the whole site. */
+  basePath: string;
+  /** URL prefix of every blog page: "" or "/<basePath>". */
+  pathPrefix: string;
   logo: string | null;
   listBullet: string | null;
   strings: Strings;
-  fonts: { headings: FontConfig; body: FontConfig };
+  /** null: no font is loaded and the text inherits the surrounding font. */
+  fonts: { headings: FontConfig | null; body: FontConfig | null };
   og: { font: string | null; pattern: string | null };
   metadata: Metadata;
   manifest: { backgroundColor: string; themeColor: string };
@@ -82,7 +111,7 @@ export type ResolvedConfig = Required<
   siteUrl: string;
   /** BCP 47 language tag, e.g. "ru". */
   lang: string;
-  /** Always "public": images must be served from there. */
+  /** "public" or "public/<basePath>": images must be served from there. */
   contentDir: string;
 };
 
@@ -123,7 +152,11 @@ export function resolveConfig(config: BlogConfig): ResolvedConfig {
   const strings = { ...defaultStrings(lang), ...config.strings };
   const devBaseUrl = config.devBaseUrl ?? "http://localhost:3000";
   const logo = config.logo ? config.logo.replace(/^\//, "") : null;
+  const basePath = (config.basePath ?? "").replace(/^\/+|\/+$/g, "");
+  const pathPrefix = basePath ? `/${basePath}` : "";
   return {
+    basePath,
+    pathPrefix,
     baseUrl: config.baseUrl.replace(/\/$/, ""),
     devBaseUrl,
     siteUrl: (process.env.NODE_ENV === "development"
@@ -134,30 +167,23 @@ export function resolveConfig(config: BlogConfig): ResolvedConfig {
     description: config.description,
     locale: config.locale,
     lang,
-    contentDir: "public",
+    contentDir: basePath ? `public/${basePath}` : "public",
     articleFilename: config.articleFilename ?? "index.md",
     logo,
-    listBullet: config.listBullet ?? (logo ? `url("/${logo}")` : null),
+    listBullet:
+      config.listBullet ?? (logo ? `url("${pathPrefix}/${logo}")` : null),
     fonts: {
-      headings: config.fonts?.headings ?? {
-        family: "Alice",
-        weight: "400",
-        subsets: ["latin", "cyrillic"],
-        style: ["normal"],
-      },
-      body: config.fonts?.body ?? {
-        family: "Open Sans",
-        weight: ["400", "600"],
-        subsets: ["latin", "cyrillic"],
-        style: ["normal", "italic"],
-      },
+      headings: config.fonts?.headings ?? null,
+      body: config.fonts?.body ?? null,
     },
     og: {
       font: config.og?.font ?? null,
 
       pattern: config.og?.pattern ?? null,
     },
-    footerLinks: config.footerLinks ?? [{ href: "/", label: strings.home }],
+    footerLinks: config.footerLinks ?? [
+      { href: pathPrefix || "/", label: strings.home },
+    ],
     sitemapPaths: config.sitemapPaths ?? [],
     analytics: config.analytics ?? false,
     metadata: config.metadata ?? {},

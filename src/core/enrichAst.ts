@@ -8,16 +8,20 @@ import type { AST } from "./parser.ts";
  *
  * @param slug - page slug, e.g. "happy-marriage"
  * @param imageDimensions - map of URL path → { width, height }
+ * @param pathPrefix - URL prefix of the blog ("" or "/<basePath>")
  */
 export function enrichImageNodes(
   ast: AST,
   slug: string,
   imageDimensions: Record<string, { width: number; height: number }>,
+  pathPrefix = "",
 ) {
   visitImages(ast, (node) => {
     const { url } = node;
     const resolvedUrl =
-      url.startsWith("/") || url.startsWith("http") ? url : `/${slug}/${url}`;
+      url.startsWith("/") || url.startsWith("http")
+        ? url
+        : `${pathPrefix}/${slug}/${url}`;
     const dims = imageDimensions[resolvedUrl];
     node.data ??= {};
     node.data.resolvedUrl = resolvedUrl;

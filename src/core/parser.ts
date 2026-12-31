@@ -21,9 +21,10 @@ export type AST = import("mdast").Root;
  *     (see wikiLinks.ts).
  *
  * @param {string} markdown  Raw markdown text
+ * @param {string} linkPrefix  URL prefix for cross-document wiki links ("" or "/<basePath>")
  * @returns {import('mdast').Root}  MDAST root node
  */
-export function parseMarkdown(markdown: string): AST {
+export function parseMarkdown(markdown: string, linkPrefix = ""): AST {
   const tree = unified()
     .use(remarkParse)
     .use(remarkGfm)
@@ -33,7 +34,7 @@ export function parseMarkdown(markdown: string): AST {
   const yaml = tree.children.find((node) => node.type === "yaml");
   if (yaml) yaml.data = { parsedValue: parseYaml(yaml.value) };
 
-  transformWikiLinks(tree);
+  transformWikiLinks(tree, linkPrefix);
 
   return tree;
 }

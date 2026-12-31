@@ -1,6 +1,6 @@
 {
   "name": "blog-kit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Static Markdown blog on Next.js: layouts, renderer, OG images and favicons. Apps only provide content and config.",
   "type": "module",

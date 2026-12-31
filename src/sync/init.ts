@@ -22,10 +22,11 @@ export default withBlogKit(
     // TTF/OTF for OG image text (default: Latin-only Noto Sans):
     // og: { font: "fonts/MyFont-Regular.ttf", pattern: "pattern.svg" },
     // footerLinks: [{ href: "/", label: "Home" }, { href: "/about", label: "About" }],
-    // fonts: {
-    //   headings: { family: "Alice", weight: "400", subsets: ["latin"] },
-    //   body: { family: "Open Sans", weight: ["400", "600"], subsets: ["latin"], style: ["normal", "italic"] },
-    // },
+    // Google Fonts (next/font/google names). Remove to use the system font.
+    fonts: {
+      headings: { family: "Alice", weight: "400", subsets: ["latin"] },
+      body: { family: "Open Sans", weight: ["400", "600"], subsets: ["latin"], style: ["normal", "italic"] },
+    },
     // analytics: true, // @vercel/analytics
   },
   // Next.js config overrides (optional).
@@ -70,6 +71,18 @@ function createIfMissing(
   log(`[blog-kit] created ${path.relative(process.cwd(), file)}`);
 }
 
+/** The blog-kit spec in the project's package.json, e.g. "file:../blog-kit". */
+function dependencySpec(root: string): string | undefined {
+  try {
+    const pkg = JSON.parse(
+      fs.readFileSync(path.join(root, "package.json"), "utf8"),
+    );
+    return pkg.dependencies?.["blog-kit"] ?? pkg.devDependencies?.["blog-kit"];
+  } catch {
+    return undefined;
+  }
+}
+
 export function init({ root = process.cwd(), log = console.log } = {}) {
   if (!findNextConfig(root)) {
     createIfMissing(
@@ -92,21 +105,24 @@ export function init({ root = process.cwd(), log = console.log } = {}) {
       log,
     );
 
-  // blog-kit is consumed from a local folder (file: dependency). Install it
-  // as a copy rather than a symlink, so each blog keeps a snapshot that only
-  // changes on `npm update` after a version bump in blog-kit.
-  const npmrcPath = path.join(root, ".npmrc");
-  const npmrc = fs.existsSync(npmrcPath)
-    ? fs.readFileSync(npmrcPath, "utf8")
-    : "";
-  if (!/^install-links\s*=/m.test(npmrc)) {
-    fs.writeFileSync(
-      npmrcPath,
-      npmrc +
-        (npmrc && !npmrc.endsWith("\n") ? "\n" : "") +
-        "install-links=true\n",
-    );
-    log(`[blog-kit] updated .npmrc (install-links=true)`);
+  // Only for a local-folder (file:) dependency: install it as a copy rather
+  // than a symlink, so each blog keeps a snapshot that only changes on
+  // `npm update` after a version bump in blog-kit. Registry and git
+  // dependencies are always installed as copies and need no .npmrc.
+  if (dependencySpec(root)?.startsWith("file:")) {
+    const npmrcPath = path.join(root, ".npmrc");
+    const npmrc = fs.existsSync(npmrcPath)
+      ? fs.readFileSync(npmrcPath, "utf8")
+      : "";
+    if (!/^install-links\s*=/m.test(npmrc)) {
+      fs.writeFileSync(
+        npmrcPath,
+        npmrc +
+          (npmrc && !npmrc.endsWith("\n") ? "\n" : "") +
+          "install-links=true\n",
+      );
+      log(`[blog-kit] updated .npmrc (install-links=true)`);
+    }
   }
 
   const installed = path.join(root, "node_modules/blog-kit");

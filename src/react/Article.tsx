@@ -18,12 +18,15 @@ export function Article({
   title,
   logo,
   strings,
+  homeHref = "/",
 }: {
   ast: AST;
   title: string | null;
   /** Rendered inside the header's home link. */
   logo?: ReactNode;
   strings: Strings;
+  /** Target of the logo link. Default: "/". */
+  homeHref?: string;
 }) {
   const headings = getHeadings(ast).map((item) => buildId(item.value));
   const { nsfw } = useContext(NSFWContext);
@@ -52,7 +55,7 @@ export function Article({
       >
         <h1 className="flex items-center">
           {logo && (
-            <Link className="w-8 inline absolute ml-[-1.5em]" href="/">
+            <Link className="w-8 inline absolute ml-[-1.5em]" href={homeHref}>
               {logo}
             </Link>
           )}

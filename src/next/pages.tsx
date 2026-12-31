@@ -55,7 +55,7 @@ export function createHomePage(userConfig: BlogConfig) {
       name: config.siteName,
       description: config.description,
       inLanguage: config.lang,
-      url: config.siteUrl,
+      url: `${config.siteUrl}${config.pathPrefix}`,
       publisher: publisher(config),
     };
 
@@ -76,7 +76,8 @@ export function createHomePage(userConfig: BlogConfig) {
               <li key={slug}>
                 <div className="flex flex-col gap-2">
                   <p>
-                    <a href={`/${slug}`}>{title}</a>: <span>{description}</span>
+                    <a href={`${config.pathPrefix}/${slug}`}>{title}</a>:{" "}
+                    <span>{description}</span>
                   </p>
                   <div>
                     {tags && (
@@ -101,7 +102,7 @@ type SlugParams = { params: Promise<{ slug: string[] }> };
 
 export function createArticlePage(userConfig: BlogConfig) {
   const config = resolveConfig(userConfig);
-  const { siteName, siteUrl, locale } = config;
+  const { siteName, siteUrl, locale, pathPrefix } = config;
 
   async function generateMetadata({ params }: SlugParams): Promise<Metadata> {
     const { slug: slugParts } = await params;
@@ -112,22 +113,23 @@ export function createArticlePage(userConfig: BlogConfig) {
     const description = getProperty(ast, "description") ?? undefined;
     const publishedTime = getProperty(ast, "published_time") ?? undefined;
     const author = getProperty(ast, "author") ?? undefined;
+    const url = `${pathPrefix}/${slug}`;
     return {
       title,
       description,
-      alternates: { canonical: `/${slug}` },
+      alternates: { canonical: url },
       openGraph: {
         type: "article",
         title,
         description,
-        url: `/${slug}`,
+        url,
         siteName,
         locale,
         publishedTime,
         authors: author ? [author] : undefined,
         images: [
           {
-            url: `/${slug}/og.png`,
+            url: `${url}/og.png`,
             width: 1200,
             height: 630,
             alt: title ?? siteName,
@@ -138,7 +140,7 @@ export function createArticlePage(userConfig: BlogConfig) {
         card: "summary_large_image",
         title,
         description,
-        images: [{ url: `/${slug}/og.png`, alt: title ?? siteName }],
+        images: [{ url: `${url}/og.png`, alt: title ?? siteName }],
       },
     };
   }
@@ -153,7 +155,7 @@ export function createArticlePage(userConfig: BlogConfig) {
 
     const ast = getAST(config, slug);
     if (!ast) notFound();
-    enrichImageNodes(ast, slug, getImageDimensions(config));
+    enrichImageNodes(ast, slug, getImageDimensions(config), pathPrefix);
     const accent = getProperty(ast, "accent");
     const title = getProperty(ast, "title");
     const description = getProperty(ast, "description");
@@ -166,8 +168,8 @@ export function createArticlePage(userConfig: BlogConfig) {
       description,
       datePublished: publishedTime,
       inLanguage: config.lang,
-      url: `${siteUrl}/${slug}`,
-      image: `${siteUrl}/${slug}/og.png`,
+      url: `${siteUrl}${pathPrefix}/${slug}`,
+      image: `${siteUrl}${pathPrefix}/${slug}/og.png`,
       publisher: publisher(config),
     };
 
@@ -179,6 +181,7 @@ export function createArticlePage(userConfig: BlogConfig) {
           ast={ast}
           title={title}
           strings={config.strings}
+          homeHref={pathPrefix || "/"}
           logo={
             config.logo ? (
               <Logo config={config} className="logo-icon" />

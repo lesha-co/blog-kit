@@ -92,8 +92,8 @@ export async function generateAssets(
     log(`[blog-kit] generated ${rel}`);
   }
 
-  // Icons (only with a logo)
-  if (logoSvg !== null) {
+  // Icons (only with a logo, and only when the blog owns the whole site)
+  if (logoSvg !== null && !config.basePath) {
     const iconKey = hashOf(version, logoSvg);
     await produce(path.join(publicDir, "apple-touch-icon.png"), iconKey, () =>
       renderPngIcon({ svgContent: logoSvg, size: 180, innerScale: 0.75 }),

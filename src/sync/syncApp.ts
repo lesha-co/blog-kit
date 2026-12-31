@@ -71,27 +71,83 @@ function fontCall(font: FontConfig, variable: string): string {
 function templates(
   userConfig: BlogConfig,
   configImport: (fromDir: string) => string,
-) {
-  const { headings, body } = resolveConfig(userConfig).fonts;
+): Record<string, string> {
+  const { fonts, basePath } = resolveConfig(userConfig);
+  const { headings, body } = fonts;
+  // Unset fonts (null) emit nothing: the text inherits the surrounding font.
+  const fontList = [
+    { font: headings, name: "headingsFont", variable: "--font-headings" },
+    { font: body, name: "bodyFont", variable: "--font-body" },
+  ].flatMap(({ font, ...rest }) => (font ? [{ font, ...rest }] : []));
   const loaders = [
-    ...new Set([headings.family, body.family].map(fontLoaderName)),
+    ...new Set(fontList.map(({ font }) => fontLoaderName(font.family))),
   ];
+  const fontPreamble =
+    (loaders.length
+      ? `import { ${loaders.join(", ")} } from "next/font/google";\n`
+      : "") + `import "blog-kit/styles.css";\n`;
+  const fontDecls = fontList
+    .map(
+      ({ font, name, variable }) =>
+        `const ${name} = ${fontCall(font, variable)};\n`,
+    )
+    .join("");
+  const layoutOptions = fontList.length
+    ? `, {\n  className: \`${fontList.map(({ name }) => `\${${name}.variable}`).join(" ")}\`,\n}`
+    : "";
+
+  const configModule = `${HEADER}// Copied from withBlogKit(...) in next.config; edit it there.
+export default ${JSON.stringify(userConfig, null, 2)};
+`;
+
+  if (basePath) {
+    // Mounted inside an existing site: everything lives in app/<basePath>/,
+    // the host keeps its root layout, manifest and favicons.
+    const dir = (rel: string) => (rel ? `${basePath}/${rel}` : basePath);
+    return {
+      [dir(CONFIG_MODULE)]: configModule,
+      [dir("layout.js")]:
+        `${HEADER}${fontPreamble}import { createBlogLayout } from "blog-kit/next";
+import config from "${configImport(dir(""))}";
+
+${fontDecls}${fontDecls && "\n"}const layout = createBlogLayout(config${layoutOptions});
+export const metadata = layout.metadata;
+export default layout.BlogLayout;
+`,
+      [dir("page.js")]:
+        `${HEADER}import { createHomePage } from "blog-kit/next";
+import config from "${configImport(dir(""))}";
+
+export default createHomePage(config);
+`,
+      [dir("[...slug]/page.js")]:
+        `${HEADER}import { createArticlePage } from "blog-kit/next";
+import config from "${configImport(dir("[...slug]"))}";
+
+const article = createArticlePage(config);
+export const dynamicParams = false;
+export const generateMetadata = article.generateMetadata;
+export const generateStaticParams = article.generateStaticParams;
+export default article.Page;
+`,
+      [dir("sitemap.js")]:
+        `${HEADER}import { createSitemap } from "blog-kit/next";
+import config from "${configImport(dir(""))}";
+
+export const dynamic = "force-static";
+export default createSitemap(config);
+`,
+    };
+  }
 
   return {
     [CONFIG_MODULE]: `${HEADER}// Copied from withBlogKit(...) in next.config; edit it there.
 export default ${JSON.stringify(userConfig, null, 2)};
 `,
-    "layout.js": `${HEADER}import { ${loaders.join(", ")} } from "next/font/google";
-import "blog-kit/styles.css";
-import { createRootLayout } from "blog-kit/next";
+    "layout.js": `${HEADER}${fontPreamble}import { createRootLayout } from "blog-kit/next";
 import config from "${configImport("")}";
 
-const headingsFont = ${fontCall(headings, "--font-headings")};
-const bodyFont = ${fontCall(body, "--font-body")};
-
-const layout = createRootLayout(config, {
-  className: \`\${headingsFont.variable} \${bodyFont.variable}\`,
-});
+${fontDecls}${fontDecls && "\n"}const layout = createRootLayout(config${layoutOptions});
 export const metadata = layout.metadata;
 export default layout.RootLayout;
 `,
@@ -125,7 +181,7 @@ import config from "${configImport("")}";
 export const dynamic = "force-static";
 export default createManifest(config);
 `,
-  } satisfies Record<string, string>;
+  };
 }
 
 function isGenerated(file: string): boolean {
@@ -155,6 +211,15 @@ function writeIfChanged(file: string, content: string): boolean {
   return true;
 }
 
+/** Deletes `dir` and its parents up to (not including) `stop` while they're empty. */
+function removeEmptyParents(dir: string, stop: string): void {
+  while (dir !== stop && dir.startsWith(stop + path.sep)) {
+    if (fs.readdirSync(dir).length > 0) return;
+    fs.rmdirSync(dir);
+    dir = path.dirname(dir);
+  }
+}
+
 function gitignorePattern(rel: string): string {
   return "/" + rel.replace(/[[\]*?!#]/g, (c) => `\\${c}`);
 }
@@ -169,9 +234,11 @@ export function syncApp(
   assertPlainData(config, "blog config");
   const appDir = path.join(root, "app");
 
+  const { basePath } = resolveConfig(config);
+  const configModule = path.join(appDir, basePath, CONFIG_MODULE);
   const configImport = (fromDir: string) => {
     const rel = path
-      .relative(path.join(appDir, fromDir), path.join(appDir, CONFIG_MODULE))
+      .relative(path.join(appDir, fromDir), configModule)
       .split(path.sep)
       .join("/");
     return rel.startsWith(".") ? rel : `./${rel}`;
@@ -201,21 +268,27 @@ export function syncApp(
     if (!managed.has(file) && isGenerated(file)) {
       fs.unlinkSync(file);
       log(`[blog-kit] removed ${path.relative(root, file)}`);
+      removeEmptyParents(path.dirname(file), appDir);
     }
   }
 
+  // With a basePath the .gitignore goes into app/<basePath>/, leaving the
+  // host's app/ alone.
+  const gitignoreDir = path.join(appDir, basePath);
   const gitignore =
-    `# Generated by blog-kit: lists the files it manages in app/.\n` +
+    `# Generated by blog-kit: lists the files it manages in ${path.relative(root, gitignoreDir)}/.\n` +
     [
       "/.gitignore",
       ...[...managed].map((f) =>
-        gitignorePattern(path.relative(appDir, f).split(path.sep).join("/")),
+        gitignorePattern(
+          path.relative(gitignoreDir, f).split(path.sep).join("/"),
+        ),
       ),
     ]
       .sort()
       .join("\n") +
     "\n";
-  writeIfChanged(path.join(appDir, ".gitignore"), gitignore);
+  writeIfChanged(path.join(gitignoreDir, ".gitignore"), gitignore);
 
   if (userOwned.length) {
     log(

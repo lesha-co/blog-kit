@@ -34,6 +34,9 @@ const PREPARE_PHASES = new Set([
  * (including `app/blog-config.js`, a copy of `blogConfig` for the routes) and
  * the OG images / favicons in `public/`, then returns the Next.js config
  * (static export, unoptimized images) merged with your overrides.
+ *
+ * With `basePath` set, the blog is generated into `app/<basePath>/` of an
+ * existing site and the Next.js config is returned unchanged.
  */
 export function withBlogKit(
   blogConfig: BlogConfig,
@@ -56,6 +59,9 @@ export function withBlogKit(
       typeof nextConfig === "function"
         ? await nextConfig(phase, ctx)
         : nextConfig;
+    // Mounted under a basePath, the blog is a guest in someone else's site:
+    // static export would break the host's dynamic routes, headers, redirects.
+    if (resolveConfig(blogConfig).basePath) return user;
     return {
       output: "export",
       ...user,

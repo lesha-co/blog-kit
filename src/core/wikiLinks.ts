@@ -26,9 +26,9 @@ import { buildId } from "./slug.ts";
  */
 const WIKI_LINK_RE = /\[\[([^\]|#]*)#([^\]|]+)(?:\|([^\]]+))?\]\]/g;
 
-export function transformWikiLinks(ast: AST): void {
+export function transformWikiLinks(ast: AST, linkPrefix = ""): void {
   const headingIds = new Set(collectHeadingIds(ast));
-  visit(ast, headingIds);
+  visit(ast, headingIds, linkPrefix);
 }
 
 function collectHeadingIds(ast: AST): string[] {
@@ -41,16 +41,16 @@ function collectHeadingIds(ast: AST): string[] {
     .filter((id): id is string => Boolean(id));
 }
 
-function visit(node: Nodes, headingIds: Set<string>): void {
+function visit(node: Nodes, headingIds: Set<string>, linkPrefix: string): void {
   if (!("children" in node)) return;
   const parent = node as Parents;
   const children: (Text | Link)[] = [];
 
   for (const child of parent.children) {
     if (child.type === "text") {
-      children.push(...splitWikiLinks(child, headingIds));
+      children.push(...splitWikiLinks(child, headingIds, linkPrefix));
     } else {
-      visit(child, headingIds);
+      visit(child, headingIds, linkPrefix);
       children.push(child as never);
     }
   }
@@ -58,7 +58,11 @@ function visit(node: Nodes, headingIds: Set<string>): void {
   parent.children = children as Parents["children"];
 }
 
-function splitWikiLinks(node: Text, headingIds: Set<string>): (Text | Link)[] {
+function splitWikiLinks(
+  node: Text,
+  headingIds: Set<string>,
+  linkPrefix: string,
+): (Text | Link)[] {
   const { value } = node;
   if (!value.includes("[[")) return [node];
 
@@ -78,7 +82,7 @@ function splitWikiLinks(node: Text, headingIds: Set<string>): (Text | Link)[] {
     const label = (rawAlias ?? heading).trim();
     const id = buildId(heading);
     const isCrossDocument = page.length > 0;
-    const url = isCrossDocument ? `/${page}#${id}` : `#${id}`;
+    const url = isCrossDocument ? `${linkPrefix}/${page}#${id}` : `#${id}`;
 
     if (!isCrossDocument && !headingIds.has(id)) {
       console.warn(
