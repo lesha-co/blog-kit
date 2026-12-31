@@ -1,0 +1,94 @@
+.hover-toc {
+    --level-shift: 1.5rem;
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    overscroll-behavior: contain;
+    overflow: hidden;
+    background-color: var(--accent-to-bg-10);
+    border-bottom: 1px solid var(--accent-to-text-30);
+    user-select: none;
+    -webkit-user-select: none;
+
+    &.hover-toc-open {
+        .hover-toc__header {
+            .hover-toc__contents-button {
+                .toc-arrow {
+                    transform: rotate(-45deg);
+                }
+            }
+        }
+        .hover-toc__body-wrapper {
+            height: 80dvh;
+        }
+    }
+    .hover-toc__header {
+        max-width: var(--main-width);
+        width: 100%;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 48px;
+        padding-inline: var(--inset);
+
+        > * {
+            padding-block: 8px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hover-toc__contents-button {
+            cursor: pointer;
+            flex-grow: 1;
+            position: relative;
+
+            .hover-toc-arrow {
+                width: var(--hover-toc-marker-width);
+                height: var(--hover-toc-marker-width);
+                flex-shrink: 0;
+                transition: transform 0.2s ease;
+                display: block;
+                transform: rotate(-90deg);
+            }
+        }
+    }
+    .hover-toc__body-wrapper {
+        max-width: var(--main-width);
+        width: 100%;
+        overflow: hidden;
+        height: 0;
+        transition: height 0.4s;
+    }
+    .hover-toc__body {
+        height: 80dvh;
+        overflow-y: auto;
+        padding-left: calc(var(--hover-toc-marker-width) - var(--level-shift));
+        padding-right: var(--inset);
+        width: 100%;
+
+        .TOC {
+            font-size: 1em;
+            padding-bottom: 5rem;
+            .toc-item,
+            summary {
+                padding-block: 0.5em;
+            }
+        }
+    }
+}
+
+@media (width < 1000px) {
+    .hover-toc {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
+body:has(.hover-toc.hover-toc-open) {
+    overflow: hidden;
+}

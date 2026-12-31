@@ -1,0 +1,907 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   MD Renderer — document styles
+   Bundled into dist/styles.css together with Tailwind utilities; consumers
+   import it as `blog-kit/styles.css` (done by the generated app/layout.js).
+───────────────────────────────────────────────────────────────────────────── */
+
+:root {
+    /* Base */
+    --color-text: #1a1a1a;
+    --color-base: #fff;
+    --color-text-muted: #555;
+    --color-text-subtle: #888;
+    --color-text-emphasis: #333;
+
+    /* Borders */
+    --color-border: #c6c6c6;
+    --color-border-muted: #d0d0d0;
+
+    /* Just colors */
+
+    --color-red: oklch(0.5 0.3 50);
+    --color-orange: #e6a817;
+    --color-green: #38a169;
+    --color-grass: #16a34a;
+    --color-teal: #06b6d4;
+    --color-cyan: #0284c7;
+    --color-light-blue: #3182ce;
+    --color-blue: #0070f3;
+    --color-purple: #7c3aed;
+
+    --accent-smoke: #0045ff;
+    --accent: #797979;
+    /*--accent: oklch(100% 0.4 340);*/
+    /*--accent: #9a192d;*/
+    /*--accent: #ff0000;*/
+    --callout-bg-mix: 5%;
+    --accent-to-bg-10: color-mix(
+        in oklch,
+        var(--accent) 10%,
+        var(--color-base)
+    );
+    --accent-to-bg-5: color-mix(in oklch, var(--accent) 5%, var(--color-base));
+
+    --accent-to-bg-70: color-mix(
+        in oklch,
+        var(--accent) 70%,
+        var(--color-base)
+    );
+    --accent-to-text-30: color-mix(
+        in oklch,
+        var(--accent) 30%,
+        var(--color-base)
+    );
+
+    --accent-to-text-50: color-mix(
+        in oklch,
+        var(--accent) 50%,
+        var(--color-text)
+    );
+    --accent-to-text-70: color-mix(
+        in oklch,
+        var(--accent) 70%,
+        var(--color-base)
+    );
+
+    --accent-to-text-10: color-mix(
+        in oklch,
+        var(--accent) 10%,
+        var(--color-text)
+    );
+    --accent-to-text-5: color-mix(
+        in oklch,
+        var(--accent) 5%,
+        var(--color-text)
+    );
+
+    --main-content-background: var(--accent-to-bg-5);
+    /* Surfaces */
+    --color-surface-subtle: #fafafa;
+    --color-surface-raised: #f6f8fa;
+
+    /* Code */
+    --color-code-border: #e1e4e8;
+    --color-inline-code-bg: #f0f0f0;
+
+    /* Table */
+    --color-table-border: #d1d5da;
+
+    /* Callout overlay */
+    --callout-overlay: rgba(0, 0, 0, 0.05);
+
+    /* Callout types */
+    --callout-quote-border: #888;
+    --callout-quote-bg: color-mix(
+        in oklch,
+        var(--callout-quote-border) var(--callout-bg-mix),
+        var(--main-content-background)
+    );
+
+    --callout-note-border: var(--color-blue);
+    --callout-note-bg: color-mix(
+        in oklch,
+        var(--callout-note-border) var(--callout-bg-mix),
+        var(--main-content-background)
+    );
+
+    --callout-info-border: var(--color-light-blue);
+    --callout-info-bg: color-mix(
+        in oklch,
+        var(--callout-info-border) var(--callout-bg-mix),
+        var(--main-content-background)
+    );
+
+    --callout-tip-border: var(--color-green);
+    --callout-tip-bg: color-mix(
+        in oklch,
+        var(--callout-tip-border) var(--callout-bg-mix),
+        var(--main-content-background)
+    );
+
+    --callout-warning-border: var(--color-orange);
+    --callout-warning-bg: color-mix(
+        in oklch,
+        var(--callout-warning-border) var(--callout-bg-mix),
+        var(--main-content-background)
+    );
+
+    --accent-border: var(--accent-to-text-50);
+    --accent-bg: color-mix(
+        in oklch,
+        var(--accent-border) var(--callout-bg-mix),
+        var(--main-content-background)
+    );
+
+    --callout-important-border: var(--color-purple);
+    --callout-important-bg: color-mix(
+        in oklch,
+        var(--callout-important-border) var(--callout-bg-mix),
+        var(--main-content-background)
+    );
+
+    --callout-abstract-border: var(--color-teal);
+    --callout-abstract-bg: color-mix(
+        in oklch,
+        var(--callout-abstract-border) var(--callout-bg-mix),
+        var(--main-content-background)
+    );
+
+    --callout-todo-border: var(--color-cyan);
+    --callout-todo-bg: color-mix(
+        in oklch,
+        var(--callout-todo-border) var(--callout-bg-mix),
+        var(--main-content-background)
+    );
+
+    --callout-success-border: var(--color-grass);
+    --callout-success-bg: color-mix(
+        in oklch,
+        var(--callout-success-border) var(--callout-bg-mix),
+        var(--main-content-background)
+    );
+
+    --callout-question-border: var(--color-orange);
+    --callout-question-bg: color-mix(
+        in oklch,
+        var(--callout-question-border) var(--callout-bg-mix),
+        var(--main-content-background)
+    );
+
+    --callout-failure-border: var(--color-red);
+    --callout-failure-bg: color-mix(
+        in oklch,
+        var(--callout-failure-border) var(--callout-bg-mix),
+        var(--main-content-background)
+    );
+
+    --callout-example-border: var(--color-purple);
+    --callout-example-bg: color-mix(
+        in oklch,
+        var(--callout-example-border) var(--callout-bg-mix),
+        var(--main-content-background)
+    );
+
+    --level-shift: 1rem;
+    --inset: 2rem;
+    --hover-toc-marker-width: var(--inset);
+    --main-width: 600px;
+    --sidebar-width: 300px;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        /* Base */
+        --color-text: #e6e6e6;
+        --color-base: #111111;
+        --color-text-muted: #a0a0a0;
+        --color-text-subtle: #6b6b6b;
+        --color-text-emphasis: #c0c0c0;
+
+        /* Borders */
+        --color-border: #2a2a2a;
+        --color-border-muted: #3d3d3d;
+
+        /* Surfaces */
+        --color-surface-subtle: #1a1a1a;
+        --color-surface-raised: #1e1e1e;
+
+        /* Code */
+        --color-code-border: #333333;
+        --color-inline-code-bg: #2a2a2a;
+
+        /* Table */
+        --color-table-border: #333333;
+
+        /* Callout overlay — flip to white-on-dark */
+        --callout-overlay: rgba(255, 255, 255, 0.05);
+
+        /* Darker bg needs a stronger mix to stay visible */
+        --callout-bg-mix: 15%;
+    }
+}
+
+::selection {
+    color: var(--accent-to-bg-10);
+    background-color: var(--accent-to-text-50);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family:
+        var(--font-body),
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--color-text);
+    background-color: var(--accent-to-bg-10);
+}
+
+/* ── Document container ─────────────────────────────────────────────────── */
+#root {
+    background-color: var(--main-content-background);
+    min-height: 100dvh;
+}
+
+.md-document {
+    /*max-width: 1000px;*/
+    margin: 0 auto;
+    padding-bottom: 10rem;
+    display: grid;
+    grid-template-columns: var(--main-width) var(--sidebar-width);
+    grid-template-areas: "content sidebar" "footer footer";
+    justify-content: center;
+    gap: 2rem;
+}
+@media (width < 1000px) {
+    .md-document {
+        grid-template-columns: auto;
+        grid-template-areas: "content" "footer";
+        padding-top: 3rem;
+    }
+}
+
+.md-content {
+    grid-area: content;
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    margin-top: 5rem;
+    max-width: var(--main-width);
+    position: relative;
+    > * {
+        margin-inline: var(--inset);
+    }
+
+    &.article {
+        &.nsfw-hidden {
+            img {
+                filter: blur(8px);
+                opacity: 0.15;
+            }
+            span.picture > .nsfw-warning {
+                opacity: 1;
+            }
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin-block: 1em;
+            mix-blend-mode: multiply;
+            transition: all 0.3s ease;
+            opacity: 1;
+
+            &:has(+ span.picture__alt) {
+                margin-bottom: 0;
+            }
+        }
+
+        @media (prefers-color-scheme: dark) {
+            img {
+                mix-blend-mode: exclusion;
+            }
+        }
+    }
+}
+
+@media (width < 1000px) {
+    .md-content {
+        margin-top: 1rem;
+    }
+}
+
+/* ── Headings ────────────────────────────────────────────────────────────── */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    /* also check getCurrentHeadingId(); */
+    scroll-margin-top: 200px;
+    font-family: var(--font-headings), serif;
+    font-optical-sizing: auto;
+    font-style: normal;
+    font-weight: 900;
+    /*letter-spacing: -0.5px;*/
+    margin-top: 1.5em;
+    margin-bottom: 0.5em;
+    line-height: 1.25;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+a {
+    color: var(--accent-to-text-50);
+}
+
+h1 {
+    font-size: 2em;
+    padding-bottom: 0.3em;
+}
+h2 {
+    font-size: 1.75em;
+    padding-bottom: 0.3em;
+}
+h3 {
+    font-size: 1.5em;
+}
+h4 {
+    font-size: 1.25em;
+}
+h5 {
+    font-size: 1em;
+}
+h6 {
+    font-size: 1em;
+}
+
+@media (width < 700px) {
+    h1 .logo-icon {
+        display: none;
+    }
+}
+
+/* ── Paragraph ───────────────────────────────────────────────────────────── */
+
+/* Paragraphs that contain only an image escape the content margin */
+@media (width < 600px) {
+    p:has(> span.picture:only-child) {
+        margin-inline: 0;
+
+        > span.picture {
+            display: block;
+        }
+        .picture__alt {
+            margin-inline: var(--inset);
+        }
+    }
+
+    :not(td) > picture > img {
+        width: 100%;
+    }
+}
+
+/* ── Inline formatting ───────────────────────────────────────────────────── */
+
+strong {
+    font-weight: 600;
+}
+
+del {
+    color: var(--color-text-subtle);
+    text-decoration: line-through;
+}
+
+/* ── Links ───────────────────────────────────────────────────────────────── */
+
+a {
+    text-decoration: underline;
+}
+a:hover {
+    text-decoration: underline;
+}
+
+/* ── Blockquote ─────────────────────────────────────────────────────────── */
+
+blockquote {
+    margin-block: 1em;
+    padding: 0.5em 1em;
+    border-left: 4px solid var(--color-border-muted);
+    color: var(--color-text-muted);
+    background-color: var(--color-surface-subtle);
+}
+blockquote p {
+    margin-block: 0.25em;
+}
+
+/* ── Callouts (Obsidian [!type] syntax) ──────────────────────────────────── */
+
+.callout {
+    margin-block: 1em;
+    border-style: solid;
+    border-width: 1px 1px 1px 4px;
+    /*position: relative;*/
+}
+
+.callout-title {
+    padding: 0.5em 1em;
+    font-weight: 600;
+    background-color: var(--callout-overlay);
+    /* reset <summary> defaults */
+    display: flex;
+    align-items: center;
+    list-style: none;
+    overflow: hidden;
+    position: relative;
+}
+.callout-title--collapsible {
+    cursor: pointer;
+    user-select: none;
+}
+
+.callout-arrow {
+    margin-left: auto;
+    flex-shrink: 0;
+    display: block;
+    transition: transform 0.2s ease;
+}
+
+.callout-title--collapsible.is-open .callout-arrow {
+    transform: scaleY(-1);
+}
+
+.callout-content {
+    padding: 0.5em 1em;
+}
+.callout-content > p:first-child {
+    margin-top: 0.25em;
+}
+.callout-content > p:last-child {
+    margin-bottom: 0.25em;
+}
+
+/* Per-type accent colours */
+.callout-quote {
+    border-color: var(--callout-quote-border);
+    background-color: var(--callout-quote-bg);
+}
+.callout-note {
+    border-color: var(--accent-border);
+    background-color: var(--accent-bg);
+}
+.callout-info {
+    border-color: var(--callout-info-border);
+    background-color: var(--callout-info-bg);
+}
+.callout-tip,
+.callout-hint {
+    border-color: var(--callout-tip-border);
+    background-color: var(--callout-tip-bg);
+}
+.callout-warning,
+.callout-caution {
+    border-color: var(--callout-warning-border);
+    background-color: var(--callout-warning-bg);
+}
+.callout-danger,
+.callout-error,
+.callout-bug {
+    border-color: var(--callout-failure-border);
+    background-color: var(--callout-failure-bg);
+}
+.callout-important {
+    border-color: var(--callout-important-border);
+    background-color: var(--callout-important-bg);
+}
+.callout-abstract,
+.callout-summary,
+.callout-tldr {
+    border-color: var(--callout-abstract-border);
+    background-color: var(--callout-abstract-bg);
+}
+.callout-todo {
+    border-color: var(--callout-todo-border);
+    background-color: var(--callout-todo-bg);
+}
+.callout-success,
+.callout-check,
+.callout-done {
+    border-color: var(--callout-success-border);
+    background-color: var(--callout-success-bg);
+}
+.callout-question,
+.callout-faq,
+.callout-help {
+    border-color: var(--callout-question-border);
+    background-color: var(--callout-question-bg);
+}
+.callout-failure,
+.callout-fail,
+.callout-missing {
+    border-color: var(--callout-failure-border);
+    background-color: var(--callout-failure-bg);
+}
+.callout-example {
+    border-color: var(--callout-example-border);
+    background-color: var(--callout-example-bg);
+}
+
+/* ── Code ────────────────────────────────────────────────────────────────── */
+
+pre {
+    overflow-x: auto;
+    background-color: var(--color-surface-raised);
+    padding: 1rem;
+    border-radius: 6px;
+    border: 1px solid var(--color-code-border);
+    margin-block: 1em;
+}
+
+code {
+    font-family: "SF Mono", "Fira Code", "Fira Mono", "Roboto Mono", monospace;
+    font-size: 0.875em;
+}
+
+pre code {
+    font-size: inherit;
+}
+
+:not(pre) > code {
+    background-color: var(--color-inline-code-bg);
+    padding: 0.15em 0.4em;
+    border-radius: 3px;
+}
+
+/* ── Images ─────────────────────────────────────────────────────────────── */
+
+span.picture {
+    position: relative;
+    display: inline-block;
+
+    > .nsfw-warning {
+        opacity: 0;
+        transition: all 0.3s ease;
+
+        place-self: center;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+    .picture__alt {
+        font-style: italic;
+        font-size: 0.8rem;
+    }
+}
+
+/* ── Horizontal rule ─────────────────────────────────────────────────────── */
+
+.hr {
+    svg.line {
+        width: 100%;
+    }
+
+    color: var(--accent-to-text-30);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    margin-block: 1rem;
+    gap: 1rem;
+    svg {
+        height: 9px;
+        position: relative;
+    }
+}
+
+/* ── Tables ──────────────────────────────────────────────────────────────── */
+
+.table-wrapper {
+    overflow-x: auto;
+    margin-block: 1rem;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+th,
+td {
+    border: 1px solid var(--color-table-border);
+    padding: 8px 12px;
+}
+
+th {
+    background-color: var(--color-surface-raised);
+    font-weight: 600;
+}
+
+/* ── Lists, TOC ───────────────────────────────────────────────────────────────── */
+
+ul {
+    list-style: none;
+}
+
+ul > li {
+    position: relative;
+}
+
+ul > li::before {
+    content: "";
+    position: absolute;
+    top: 0.55em;
+    left: -1.3em;
+    width: 1em;
+    height: 1em;
+    background-color: var(--accent-to-text-50);
+    /* --list-bullet is set from blog.config `listBullet` (defaults to the logo). */
+    -webkit-mask: var(--list-bullet) center / contain no-repeat;
+    mask: var(--list-bullet) center / contain no-repeat;
+    /*transform: rotate(-90deg) scaleX(-1);*/
+}
+
+ol {
+    list-style: upper-roman;
+    li {
+        padding-left: 0.5rem;
+    }
+}
+
+ul,
+ol {
+    padding-left: 1.75em;
+}
+
+.TOC-sidebar {
+    grid-area: sidebar;
+    position: sticky;
+    padding-top: 8rem;
+    top: 0;
+    width: var(--sidebar-width);
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    font-size: 0.8rem;
+    > .picture-switch {
+        margin-left: var(--level-shift);
+    }
+}
+@media (width < 1000px) {
+    .TOC-sidebar {
+        display: none;
+    }
+}
+
+.TOC {
+    line-height: 1.4;
+    opacity: 1;
+}
+
+.TOC ul {
+    list-style: none;
+    margin: 0;
+    padding-left: var(--level-shift);
+}
+
+.TOC > ul {
+    padding-left: 0;
+}
+
+.toc-toggle {
+    all: unset;
+    cursor: pointer;
+    flex-shrink: 0;
+    width: var(--level-shift);
+    text-align: center;
+    color: var(--color-text-subtle);
+}
+
+.toc-toggle:hover {
+    color: var(--color-text-emphasis);
+}
+
+.toc-dot {
+    width: var(--level-shift);
+    height: var(--level-shift);
+    flex-shrink: 0;
+    display: block;
+}
+
+.toc-leaf {
+    display: block;
+}
+
+.TOC details > :not(summary) {
+    margin-left: var(--level-shift);
+}
+
+.TOC summary {
+    list-style: none;
+    display: flex;
+    align-items: flex-start;
+    cursor: pointer;
+}
+
+.TOC summary::-webkit-details-marker {
+    display: none;
+}
+
+.toc-arrow {
+    width: var(--level-shift);
+    height: var(--level-shift);
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+    display: block;
+}
+
+details {
+    > summary .toc-arrow {
+        transform: rotate(-90deg);
+    }
+    &[open] > summary .toc-arrow {
+        transform: rotate(-45deg);
+    }
+}
+
+.toc-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.toc-link:hover {
+    text-decoration: underline;
+}
+
+.picture-switch {
+    display: inline-flex;
+    gap: 0.5em;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+
+    --thumb-color-on: var(--accent-bg);
+    --thumb-color-off: var(--color-text);
+    --track-color-off: var(--color-border);
+    --track-color-on: var(--accent-to-text-50);
+
+    .picture-switch__track {
+        --sw-track-w: 2.125rem;
+        --sw-thumb-d: 1rem;
+        --sw-inset: 0.1rem;
+        --sw-track-h: calc(var(--sw-thumb-d) + var(--sw-inset) * 2);
+
+        position: relative;
+        display: inline-block;
+        width: var(--sw-track-w);
+        height: var(--sw-track-h);
+        border-radius: calc(var(--sw-track-h) / 2);
+        background-color: var(--track-color-off);
+        transition: background-color 0.25s ease;
+        flex-shrink: 0;
+
+        input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        &:has(input:checked) {
+            background-color: var(--track-color-on);
+        }
+
+        &:has(input:checked) .picture-switch__thumb {
+            left: calc(var(--sw-track-w) - var(--sw-thumb-d) - var(--sw-inset));
+            background-color: var(--thumb-color-on);
+        }
+    }
+
+    .picture-switch__thumb {
+        position: absolute;
+        top: var(--sw-inset);
+        left: var(--sw-inset);
+        width: var(--sw-thumb-d);
+        height: var(--sw-thumb-d);
+        border-radius: 50%;
+        background-color: var(--thumb-color-off);
+        transition: left 0.25s ease;
+        pointer-events: none;
+    }
+}
+
+.callout:not(.is-open) .FootnoteReference-content {
+    opacity: 0;
+}
+
+/* ── Footnotes ───────────────────────────────────────────────────────────────── */
+
+.FootnoteReference-content {
+    position: absolute;
+    right: 100%;
+    background-color: var(--accent-to-text-30);
+    color: var(--accent-to-text-50);
+    text-align: right;
+
+    padding-inline: 0.5rem;
+    border-radius: 0.25rem;
+    width: max-content;
+    max-width: 280px;
+    transition: opacity 0.2s ease;
+    line-height: 1.5;
+    font-size: 0.8rem;
+}
+
+@media (width >= 1560px) {
+    .FootnoteReference {
+        display: inline-block;
+        height: 1em;
+        &::before {
+            height: 1em;
+            margin: 0 2px;
+            /*width: 10px;*/
+            content: "*";
+        }
+    }
+}
+
+@media (width < 1560px) {
+    .FootnoteReference {
+        display: inline;
+    }
+    .FootnoteReference-content {
+        text-align: unset;
+        background-color: var(--accent-to-bg-10);
+        color: var(--accent-to-text-10);
+
+        position: static;
+        padding: 0;
+        opacity: 1;
+        width: unset;
+        border: none;
+        font-style: italic;
+        > .FootnoteReference-paragraph {
+            display: inline;
+            &::before {
+                content: " (";
+            }
+            &::after {
+                content: " — примечание переводчика) ";
+            }
+        }
+    }
+}
+
+/* ── Frontmatter ───────────────────────────────────────────────────────────────── */
+
+.frontmatter {
+    color: var(--color-text-muted);
+}
+
+/* --- footer --- */
+footer {
+    grid-area: footer;
+    padding-inline: var(--inset);
+}

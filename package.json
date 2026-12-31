@@ -1,0 +1,71 @@
+{
+  "name": "blog-kit",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Static Markdown blog on Next.js: layouts, renderer, OG images and favicons. Apps only provide content and config.",
+  "type": "module",
+  "bin": {
+    "blog-kit": "dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./next": {
+      "types": "./dist/next/index.d.ts",
+      "default": "./dist/next/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "default": "./dist/react/index.js"
+    },
+    "./config": {
+      "types": "./dist/withBlogKit.d.ts",
+      "default": "./dist/withBlogKit.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "npm run build:js && npm run build:css",
+    "build:js": "tsc -p tsconfig.json",
+    "build:css": "tailwindcss -i src/styles/index.css -o dist/styles.css",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "@types/mdast": "^4.0.4",
+    "@vercel/analytics": "^2.0.1",
+    "clsx": "^2.1.1",
+    "image-size": "^2.0.2",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5",
+    "yaml": "^2.9.0",
+    "zod": "^4.4.3"
+  },
+  "peerDependencies": {
+    "next": ">=16.2.0 <17",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "next": "16.2.10",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "tailwindcss": "^4",
+    "typescript": "^5.9"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
